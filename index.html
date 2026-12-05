@@ -626,7 +626,7 @@
     $("reset").addEventListener("click", () => { if (state.cards.length) { $("confirm").hidden = false; $("reset").hidden = true; } });
     $("confirmYes").addEventListener("click", () => { newShoe(); $("confirm").hidden = true; $("reset").hidden = false; });
     $("confirmNo").addEventListener("click", () => { $("confirm").hidden = true; $("reset").hidden = false; });
-    $("decks").addEventListener("change", e => { state.decks = Number(e.target.value); render(); });
+    $("decks").addEventListener("change", e => { state.decks = Number(e.target.value); newShoe(); render(); });
 
     // Phones: fire buttons on touchend and cancel the browser's default, so fast repeat taps never trigger double-tap zoom.
     // A touch that moved (a scroll) is ignored.
