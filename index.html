@@ -1,274 +1,645 @@
-<!doctype html><html><head><meta charset=utf8><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title></title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
-<style>
-/* Layout: one column — counts up top, card pad in the middle, shoe log below. Felt-table palette in dark, card-stock in light. */
-:root {
-  --bg: #eef1ec;
-  --surface: #ffffff;
-  --ink: #18231d;
-  --muted: #5d6b63;
-  --line: #d3dbd5;
-  --felt: #1f5a3f;
-  --plus: #1f7a4c;
-  --minus: #b3322e;
-  --zero: #6c7570;
-  --chip: #e9eee9;
-  --display: "Fraunces", Georgia, serif;
-  --body: "Inter", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d1f17; --surface: #143024; --ink: #eef3ee; --muted: #9db3a6; --line: #24473a;
-    --felt: #6fcf9b; --plus: #6fcf9b; --minus: #ff8a80; --zero: #a5b3ab; --chip: #1b3b2d;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0d1f17; --surface: #143024; --ink: #eef3ee; --muted: #9db3a6; --line: #24473a;
-  --felt: #6fcf9b; --plus: #6fcf9b; --minus: #ff8a80; --zero: #a5b3ab; --chip: #1b3b2d;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
-.wrap {
-  max-width: 760px; margin: 0 auto;
-  padding-block: 24px 48px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 20px;
-}
-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
-h1 { font-family: var(--display); font-weight: 800; font-size: 1.9rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
-.sub { color: var(--muted); margin: 0; font-size: 0.9rem; }
+<!doctype html>
+<html>
 
-.banner { background: var(--chip); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.9rem; }
+<head>
+  <meta charset=utf8>
+  <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <style>
+    :root {
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
 
-.counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.count { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 2px; }
-.label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
-.big { font-family: var(--mono); font-weight: 700; font-size: clamp(2.6rem, 9vw, 3.6rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
-.big.pos { color: var(--plus); } .big.neg { color: var(--minus); } .big.neu { color: var(--ink); }
-.note { font-size: 0.82rem; color: var(--muted); }
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
 
-.stats { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.88rem; color: var(--muted); }
-.stats b { color: var(--ink); font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+    body {
+      margin: 0;
+      padding: 0;
+      font: 14px -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fff;
+      color: #000
+    }
 
-.pad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.card {
-  appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-  border-radius: 10px; aspect-ratio: 5 / 6; max-width: 100%;
-  font-family: var(--display); font-weight: 600; font-size: clamp(1.3rem, 5vw, 1.8rem);
-  cursor: pointer; position: relative; display: grid; place-items: center;
-  box-shadow: 0 1px 0 var(--line); transition: transform .08s ease, border-color .15s;
-}
-.card:hover { border-color: var(--felt); }
-.card:active { transform: translateY(2px); }
-.card:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--felt); outline-offset: 2px; }
-.card .tag { position: absolute; top: 5px; right: 7px; font-family: var(--mono); font-size: 0.68rem; font-weight: 700; }
-.card .left { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 0.62rem; color: var(--muted); }
-.card.p .tag { color: var(--plus); } .card.m .tag { color: var(--minus); } .card.z .tag { color: var(--zero); }
-.card.p { border-bottom: 3px solid var(--plus); } .card.m { border-bottom: 3px solid var(--minus); } .card.z { border-bottom: 3px solid var(--zero); }
+    img {
+      max-width: 100%
+    }
 
-.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.btn { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 16px; font: 500 0.9rem var(--body); cursor: pointer; }
-.btn:hover { border-color: var(--felt); }
-.btn.primary { background: var(--felt); border-color: var(--felt); color: var(--bg); }
-.btn.danger { color: var(--minus); }
-.btn[disabled] { opacity: .45; cursor: default; }
-label.decks { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); margin-left: auto; }
-select { font: 500 0.9rem var(--body); padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
-.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.9rem; }
+    [hidden]:not([hidden=until-found i]) {
+      display: none !important
+    }
+  </style>
+</head>
 
-section h2 { font-family: var(--display); font-size: 1.1rem; margin: 0 0 8px; font-weight: 600; }
-.log { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; }
-.log span { font-family: var(--mono); font-size: 0.85rem; padding: 3px 8px; border-radius: 6px; background: var(--chip); }
-.log span.p { color: var(--plus); } .log span.m { color: var(--minus); } .log span.z { color: var(--zero); }
-.log .empty { background: none; color: var(--muted); font-family: var(--body); padding: 3px 0; }
-.help { font-size: 0.85rem; color: var(--muted); display: grid; gap: 4px; }
-kbd { font-family: var(--mono); font-size: 0.78rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--surface); color: var(--ink); }
+<body>
+  <title>Shoe Counter</title>
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+  <style>
+    /* Layout: one column — counts up top, card pad in the middle, shoe log below. Felt-table palette in dark, card-stock in light. */
+    :root {
+      --bg: #eef1ec;
+      --surface: #ffffff;
+      --ink: #18231d;
+      --muted: #5d6b63;
+      --line: #d3dbd5;
+      --felt: #1f5a3f;
+      --plus: #1f7a4c;
+      --minus: #b3322e;
+      --zero: #6c7570;
+      --chip: #e9eee9;
+      --display: "Fraunces", Georgia, serif;
+      --body: "Inter", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
 
-@media (max-width: 420px) {
-  .pad { gap: 6px; }
-  label.decks { margin-left: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
-</style>
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0d1f17;
+        --surface: #143024;
+        --ink: #eef3ee;
+        --muted: #9db3a6;
+        --line: #24473a;
+        --felt: #6fcf9b;
+        --plus: #6fcf9b;
+        --minus: #ff8a80;
+        --zero: #a5b3ab;
+        --chip: #1b3b2d;
+        color-scheme: dark;
+      }
+    }
 
-<div class="wrap">
-  <header>
-    <h1></h1>
-    <p class="sub">Hi-Lo: 2–6 are +1, 7–9 are 0, 10–A are −1</p>
-  </header>
+    :root[data-theme="dark"] {
+      --bg: #0d1f17;
+      --surface: #143024;
+      --ink: #eef3ee;
+      --muted: #9db3a6;
+      --line: #24473a;
+      --felt: #6fcf9b;
+      --plus: #6fcf9b;
+      --minus: #ff8a80;
+      --zero: #a5b3ab;
+      --chip: #1b3b2d;
+      color-scheme: dark;
+    }
 
-  <div class="banner" id="banner" hidden>
-    <span>These cards are an example so you can see how it works.</span>
-    <button class="btn" id="clearExample" type="button">Start a new shoe</button>
-  </div>
+    * {
+      box-sizing: border-box;
+    }
 
-  <div class="counts">
-    <div class="count">
-      <span class="label">RC</span>
-      <span class="big neu" id="running">0</span>
-      <span class="note">Sum of +1 / 0 / −1 for every card seen</span>
+    html,
+    body {
+      touch-action: manipulation;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    button,
+    select {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding-block: 24px 48px;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      display: grid;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    h1 {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 1.9rem;
+      margin: 0;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .banner {
+      background: var(--chip);
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .counts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .count {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 2px;
+    }
+
+    .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .big {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: clamp(2.6rem, 9vw, 3.6rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .big.pos {
+      color: var(--plus);
+    }
+
+    .big.neg {
+      color: var(--minus);
+    }
+
+    .big.neu {
+      color: var(--ink);
+    }
+
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .stats b {
+      color: var(--ink);
+      font-family: var(--mono);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pad {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .card {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      aspect-ratio: 5 / 6;
+      max-width: 100%;
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: clamp(1.3rem, 5vw, 1.8rem);
+      cursor: pointer;
+      position: relative;
+      display: grid;
+      place-items: center;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      box-shadow: 0 1px 0 var(--line);
+      transition: transform .08s ease, border-color .15s;
+    }
+
+    .card:hover {
+      border-color: var(--felt);
+    }
+
+    .card:active {
+      transform: translateY(2px);
+    }
+
+    .card:focus-visible,
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--felt);
+      outline-offset: 2px;
+    }
+
+    .card .tag {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .card .left {
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--muted);
+    }
+
+    .card.p .tag {
+      color: var(--plus);
+    }
+
+    .card.m .tag {
+      color: var(--minus);
+    }
+
+    .card.z .tag {
+      color: var(--zero);
+    }
+
+    .card.p {
+      border-bottom: 3px solid var(--plus);
+    }
+
+    .card.m {
+      border-bottom: 3px solid var(--minus);
+    }
+
+    .card.z {
+      border-bottom: 3px solid var(--zero);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font: 500 0.9rem var(--body);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--felt);
+    }
+
+    .btn.primary {
+      background: var(--felt);
+      border-color: var(--felt);
+      color: var(--bg);
+    }
+
+    .btn.danger {
+      color: var(--minus);
+    }
+
+    .btn[disabled] {
+      opacity: .45;
+      cursor: default;
+    }
+
+    label.decks {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    select {
+      font: 500 0.9rem var(--body);
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .confirm {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    section h2 {
+      font-family: var(--display);
+      font-size: 1.1rem;
+      margin: 0 0 8px;
+      font-weight: 600;
+    }
+
+    .log {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 34px;
+    }
+
+    .log span {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--chip);
+    }
+
+    .log span.p {
+      color: var(--plus);
+    }
+
+    .log span.m {
+      color: var(--minus);
+    }
+
+    .log span.z {
+      color: var(--zero);
+    }
+
+    .log .empty {
+      background: none;
+      color: var(--muted);
+      font-family: var(--body);
+      padding: 3px 0;
+    }
+
+    .help {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+
+    kbd {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      border: 1px solid var(--line);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 0 5px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    @media (max-width: 420px) {
+      .pad {
+        gap: 6px;
+      }
+
+      label.decks {
+        margin-left: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        transition: none;
+      }
+    }
+  </style>
+
+  <div class="wrap">
+    <header>
+      <h1></h1>
+      <p class="sub">Hi-Lo: 2–6 are +1, 7–9 are 0, 10–A are −1</p>
+    </header>
+
+    <div class="banner" id="banner" hidden>
+      <span>These cards are an example so you can see how it works.</span>
+      <button class="btn" id="clearExample" type="button">Start a new shoe</button>
     </div>
-    <div class="count">
-      <span class="label">TC</span>
-      <span class="big neu" id="true">0.0</span>
-      <span class="note" id="trueNote">Running count ÷ decks left</span>
+
+    <div class="counts">
+      <div class="count">
+        <span class="label">RC</span>
+        <span class="big neu" id="running">0</span>
+        <span class="note">Sum of +1 / 0 / −1 for every card seen</span>
+      </div>
+      <div class="count">
+        <span class="label">TC</span>
+        <span class="big neu" id="true">0.0</span>
+        <span class="note" id="trueNote">Running count ÷ decks left</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <span>Cards seen <b id="seen">0</b></span>
+      <span>Cards left <b id="left">312</b></span>
+      <span>Decks left <b id="decksLeft">6.0</b></span>
+    </div>
+
+    <div class="pad" id="pad" aria-label="Tap a card that came out"></div>
+
+    <div class="controls">
+      <button class="btn" id="undo" type="button">Undo last card</button>
+      <button class="btn danger" id="reset" type="button">New shoe</button>
+      <span class="confirm" id="confirm" hidden>
+        Clear all cards?
+        <button class="btn primary" id="confirmYes" type="button">Clear</button>
+        <button class="btn" id="confirmNo" type="button">Keep</button>
+      </span>
+      <label class="decks" for="decks">Decks in shoe
+        <select id="decks">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="4">4</option>
+          <option value="6" selected>6</option>
+          <option value="8">8</option>
+        </select>
+      </label>
+    </div>
+
+    <section>
+      <h2>Cards out, in order</h2>
+      <div class="log" id="log"></div>
+    </section>
+
+    <div class="help">
+      <span>Keyboard: <kbd>2</kbd>–<kbd>9</kbd>, <kbd>0</kbd> or <kbd>T</kbd> for 10, <kbd>J</kbd> <kbd>Q</kbd>
+        <kbd>K</kbd> <kbd>A</kbd>, <kbd>Backspace</kbd> to undo.</span>
+      <span>True count is shown to one decimal. Many players round it down to the nearest whole number before sizing a
+        bet.</span>
     </div>
   </div>
 
-  <div class="stats">
-    <span>Cards seen <b id="seen">0</b></span>
-    <span>Cards left <b id="left">312</b></span>
-    <span>Decks left <b id="decksLeft">6.0</b></span>
-  </div>
+  <script>
+    const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+    const VALUE = r => ("23456".includes(r) && r.length === 1) ? 1 : ("789".includes(r) && r.length === 1) ? 0 : -1;
+    const KEY = "shoe-counter-v1";
+    const EXAMPLE = ["K", "5", "9", "2", "A", "6", "3", "10"];
 
-  <div class="pad" id="pad" aria-label="Tap a card that came out"></div>
+    let state = { decks: 6, cards: [], example: false };
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (saved && Array.isArray(saved.cards)) state = saved;
+      else state = { decks: 6, cards: EXAMPLE.slice(), example: true };
+    } catch { state = { decks: 6, cards: EXAMPLE.slice(), example: true }; }
 
-  <div class="controls">
-    <button class="btn" id="undo" type="button">Undo last card</button>
-    <button class="btn danger" id="reset" type="button">New shoe</button>
-    <span class="confirm" id="confirm" hidden>
-      Clear all cards?
-      <button class="btn primary" id="confirmYes" type="button">Clear</button>
-      <button class="btn" id="confirmNo" type="button">Keep</button>
-    </span>
-    <label class="decks" for="decks">Decks in shoe
-      <select id="decks">
-        <option value="1">1</option><option value="2">2</option><option value="4">4</option>
-        <option value="6" selected>6</option><option value="8">8</option>
-      </select>
-    </label>
-  </div>
+    const $ = id => document.getElementById(id);
+    const pad = $("pad");
+    const cls = v => v > 0 ? "p" : v < 0 ? "m" : "z";
 
-  <section>
-    <h2>Cards out, in order</h2>
-    <div class="log" id="log"></div>
-  </section>
-
-  <div class="help">
-    <span>Keyboard: <kbd>2</kbd>–<kbd>9</kbd>, <kbd>0</kbd> or <kbd>T</kbd> for 10, <kbd>J</kbd> <kbd>Q</kbd> <kbd>K</kbd> <kbd>A</kbd>, <kbd>Backspace</kbd> to undo.</span>
-    <span>True count is shown to one decimal. Many players round it down to the nearest whole number before sizing a bet.</span>
-  </div>
-</div>
-
-<script>
-const RANKS = ["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
-const VALUE = r => ("23456".includes(r) && r.length === 1) ? 1 : ("789".includes(r) && r.length === 1) ? 0 : -1;
-const KEY = "shoe-counter-v1";
-const EXAMPLE = ["K","5","9","2","A","6","3","10"];
-
-let state = { decks: 6, cards: [], example: false };
-try {
-  const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (saved && Array.isArray(saved.cards)) state = saved;
-  else state = { decks: 6, cards: EXAMPLE.slice(), example: true };
-} catch { state = { decks: 6, cards: EXAMPLE.slice(), example: true }; }
-
-const $ = id => document.getElementById(id);
-const pad = $("pad");
-const cls = v => v > 0 ? "p" : v < 0 ? "m" : "z";
-
-RANKS.forEach(r => {
-  const v = VALUE(r);
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "card " + cls(v);
-  b.id = "card-" + r;
-  b.dataset.rank = r;
-  b.innerHTML = `<span class="tag">${v > 0 ? "+1" : v < 0 ? "−1" : "0"}</span>${r}<span class="left" id="left-${r}"></span>`;
-  b.addEventListener("click", () => add(r));
-  pad.appendChild(b);
-});
-
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
-
-function add(r) {
-  if (state.example) { state.cards = []; state.example = false; }
-  state.cards.push(r);
-  render();
-}
-function undo() { if (state.cards.length) { state.cards.pop(); render(); } }
-function newShoe() { state.cards = []; state.example = false; render(); }
-
-function fmt(n, d = 0) {
-  const s = Math.abs(n).toFixed(d);
-  return n > 0 ? "+" + s : n < 0 ? "−" + s : (0).toFixed(d);
-}
-
-function render() {
-  const total = state.decks * 52;
-  const seen = state.cards.length;
-  const left = Math.max(total - seen, 0);
-  const running = state.cards.reduce((s, r) => s + VALUE(r), 0);
-  // Floor decks-left at a quarter deck so the true count doesn't blow up at the very end of the shoe
-  const decksLeft = left / 52;
-  const divisor = Math.max(decksLeft, 0.25);
-  const tc = running / divisor;
-
-  const rEl = $("running"), tEl = $("true");
-  rEl.textContent = fmt(running);
-  tEl.textContent = fmt(Math.round(tc * 10) / 10, 1);
-  rEl.className = "big " + (running > 0 ? "pos" : running < 0 ? "neg" : "neu");
-  tEl.className = "big " + (tc >= 0.05 ? "pos" : tc <= -0.05 ? "neg" : "neu");
-  $("trueNote").textContent = `${fmt(running)} ÷ ${decksLeft.toFixed(2)} decks left`;
-
-  $("seen").textContent = seen;
-  $("left").textContent = left;
-  $("decksLeft").textContent = decksLeft.toFixed(1);
-
-  // Remaining of each rank (4 per deck); 10/J/Q/K are tracked separately
-  const counts = {};
-  state.cards.forEach(r => counts[r] = (counts[r] || 0) + 1);
-  RANKS.forEach(r => {
-    const rem = state.decks * 4 - (counts[r] || 0);
-    const el = $("left-" + r);
-    el.textContent = rem + " left";
-    el.style.color = rem < 0 ? "var(--minus)" : "";
-  });
-
-  const log = $("log");
-  log.innerHTML = "";
-  if (!seen) {
-    const e = document.createElement("span"); e.className = "empty";
-    e.textContent = "No cards yet. Tap a card above each time one is dealt.";
-    log.appendChild(e);
-  } else {
-    state.cards.forEach(r => {
-      const s = document.createElement("span"); s.className = cls(VALUE(r)); s.textContent = r; log.appendChild(s);
+    RANKS.forEach(r => {
+      const v = VALUE(r);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "card " + cls(v);
+      b.id = "card-" + r;
+      b.dataset.rank = r;
+      b.innerHTML = `<span class="tag">${v > 0 ? "+1" : v < 0 ? "−1" : "0"}</span>${r}<span class="left" id="left-${r}"></span>`;
+      b.addEventListener("click", () => add(r));
+      pad.appendChild(b);
     });
-  }
 
-  $("undo").disabled = !seen;
-  $("banner").hidden = !state.example;
-  $("decks").value = String(state.decks);
-  save();
-}
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { } }
 
-$("undo").addEventListener("click", undo);
-$("clearExample").addEventListener("click", newShoe);
-$("reset").addEventListener("click", () => { if (state.cards.length) { $("confirm").hidden = false; $("reset").hidden = true; } });
-$("confirmYes").addEventListener("click", () => { newShoe(); $("confirm").hidden = true; $("reset").hidden = false; });
-$("confirmNo").addEventListener("click", () => { $("confirm").hidden = true; $("reset").hidden = false; });
-$("decks").addEventListener("change", e => { state.decks = Number(e.target.value); render(); });
+    function add(r) {
+      if (state.example) { state.cards = []; state.example = false; }
+      state.cards.push(r);
+      render();
+    }
+    function undo() { if (state.cards.length) { state.cards.pop(); render(); } }
+    function newShoe() { state.cards = []; state.example = false; render(); }
 
-document.addEventListener("keydown", e => {
-  if (e.target.tagName === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = e.key.toUpperCase();
-  let r = null;
-  if ("23456789".includes(k) && k.length === 1) r = k;
-  else if (k === "0" || k === "T") r = "10";
-  else if (["J","Q","K","A"].includes(k)) r = k;
-  if (r) { e.preventDefault(); add(r); const b = $("card-" + r); b.focus({ preventScroll: true }); }
-  else if (e.key === "Backspace") { e.preventDefault(); undo(); }
-});
+    function fmt(n, d = 0) {
+      const s = Math.abs(n).toFixed(d);
+      return n > 0 ? "+" + s : n < 0 ? "−" + s : (0).toFixed(d);
+    }
 
-render();
-</script>
+    function render() {
+      const total = state.decks * 52;
+      const seen = state.cards.length;
+      const left = Math.max(total - seen, 0);
+      const running = state.cards.reduce((s, r) => s + VALUE(r), 0);
+      // Floor decks-left at a quarter deck so the true count doesn't blow up at the very end of the shoe
+      const decksLeft = left / 52;
+      const divisor = Math.max(decksLeft, 0.25);
+      const tc = running / divisor;
 
-</body></html>
+      const rEl = $("running"), tEl = $("true");
+      rEl.textContent = fmt(running);
+      tEl.textContent = fmt(Math.round(tc * 10) / 10, 1);
+      rEl.className = "big " + (running > 0 ? "pos" : running < 0 ? "neg" : "neu");
+      tEl.className = "big " + (tc >= 0.05 ? "pos" : tc <= -0.05 ? "neg" : "neu");
+      $("trueNote").textContent = `${fmt(running)} ÷ ${decksLeft.toFixed(2)} decks left`;
+
+      $("seen").textContent = seen;
+      $("left").textContent = left;
+      $("decksLeft").textContent = decksLeft.toFixed(1);
+
+      // Remaining of each rank (4 per deck); 10/J/Q/K are tracked separately
+      const counts = {};
+      state.cards.forEach(r => counts[r] = (counts[r] || 0) + 1);
+      RANKS.forEach(r => {
+        const rem = state.decks * 4 - (counts[r] || 0);
+        const el = $("left-" + r);
+        el.textContent = rem + " left";
+        el.style.color = rem < 0 ? "var(--minus)" : "";
+      });
+
+      const log = $("log");
+      log.innerHTML = "";
+      if (!seen) {
+        const e = document.createElement("span"); e.className = "empty";
+        e.textContent = "No cards yet. Tap a card above each time one is dealt.";
+        log.appendChild(e);
+      } else {
+        state.cards.forEach(r => {
+          const s = document.createElement("span"); s.className = cls(VALUE(r)); s.textContent = r; log.appendChild(s);
+        });
+      }
+
+      $("undo").disabled = !seen;
+      $("banner").hidden = !state.example;
+      $("decks").value = String(state.decks);
+      save();
+    }
+
+    $("undo").addEventListener("click", undo);
+    $("clearExample").addEventListener("click", newShoe);
+    $("reset").addEventListener("click", () => { if (state.cards.length) { $("confirm").hidden = false; $("reset").hidden = true; } });
+    $("confirmYes").addEventListener("click", () => { newShoe(); $("confirm").hidden = true; $("reset").hidden = false; });
+    $("confirmNo").addEventListener("click", () => { $("confirm").hidden = true; $("reset").hidden = false; });
+    $("decks").addEventListener("change", e => { state.decks = Number(e.target.value); render(); });
+
+    // Phones: fire buttons on touchend and cancel the browser's default, so fast repeat taps never trigger double-tap zoom.
+    // A touch that moved (a scroll) is ignored.
+    let touchStartX = 0, touchStartY = 0;
+    document.addEventListener("touchstart", e => {
+      const t = e.touches[0]; touchStartX = t.clientX; touchStartY = t.clientY;
+    }, { passive: true });
+    document.addEventListener("touchend", e => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.disabled || e.changedTouches.length !== 1) return;
+      const t = e.changedTouches[0];
+      if (Math.abs(t.clientX - touchStartX) > 10 || Math.abs(t.clientY - touchStartY) > 10) return;
+      e.preventDefault();
+      btn.click();
+    }, { passive: false });
+    document.addEventListener("dblclick", e => e.preventDefault());
+
+    document.addEventListener("keydown", e => {
+      if (e.target.tagName === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toUpperCase();
+      let r = null;
+      if ("23456789".includes(k) && k.length === 1) r = k;
+      else if (k === "0" || k === "T") r = "10";
+      else if (["J", "Q", "K", "A"].includes(k)) r = k;
+      if (r) { e.preventDefault(); add(r); const b = $("card-" + r); b.focus({ preventScroll: true }); }
+      else if (e.key === "Backspace") { e.preventDefault(); undo(); }
+    });
+
+    render();
+  </script>
+
+</body>
+
+</html>
