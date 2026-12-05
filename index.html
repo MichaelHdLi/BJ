@@ -248,8 +248,19 @@
       transition: transform .08s ease, border-color .15s;
     }
 
-    .card:hover {
+    .card:hover:not(:disabled) {
       border-color: var(--felt);
+    }
+
+    .card:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      border-bottom-color: var(--line);
+      box-shadow: none;
+    }
+
+    .card:disabled:active {
+      transform: none;
     }
 
     .card:active {
@@ -541,8 +552,12 @@
 
     function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { } }
 
+    function remaining(r) {
+      return state.decks * 4 - state.cards.filter(c => c === r).length;
+    }
     function add(r) {
       if (state.example) { state.cards = []; state.example = false; }
+      else if (remaining(r) <= 0) return;
       state.cards.push(r);
       render();
     }
@@ -581,8 +596,11 @@
       RANKS.forEach(r => {
         const rem = state.decks * 4 - (counts[r] || 0);
         const el = $("left-" + r);
-        el.textContent = rem + " left";
+        el.textContent = rem > 0 ? rem + " left" : "none left";
         el.style.color = rem < 0 ? "var(--minus)" : "";
+        const btn = $("card-" + r);
+        btn.disabled = rem <= 0 && !state.example;
+        btn.setAttribute("aria-label", r + (btn.disabled ? ", none left" : ""));
       });
 
       const log = $("log");
